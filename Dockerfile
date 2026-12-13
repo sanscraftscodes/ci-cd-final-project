@@ -1,12 +1,10 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 # Establish a working folder
 WORKDIR /app
 
 # Establish dependencies
-COPY requirements.txt .
-RUN python -m pip install -U pip wheel && \
-    pip install -r requirements.txt
+RUN python -m pip install --no-cache-dir Flask==3.1.2 gunicorn==23.0.0
 
 # Copy source files last because they change the most
 COPY service ./service
@@ -17,6 +15,6 @@ RUN useradd -m -r service && \
 USER service
 
 # Run the service on port 8000
-ENV PORT 8000
+ENV PORT=8000
 EXPOSE $PORT
 CMD ["gunicorn", "service:app", "--bind", "0.0.0.0:8000"]
